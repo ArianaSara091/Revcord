@@ -19,7 +19,7 @@ ArchitecturesInstallIn64BitMode=x64
 UninstallDisplayIcon={app}\RevcordInstaller.exe
 
 [Files]
-Source: "..\..\dist\*"; DestDir: "{app}\Revcord"; Flags: recursesubdirs ignoreversion
+Source: "..\..\dist\*"; DestDir: "{app}\Revcord\dist"; Flags: recursesubdirs ignoreversion
 Source: "..\..\dist\Installer\VencordInstallerCli.exe"; DestDir: "{app}"; DestName: "RevcordInstaller.exe"; Flags: ignoreversion
 
 [Icons]
