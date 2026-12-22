@@ -3,7 +3,7 @@
 #define AppPublisher "Revcord"
 
 [Setup]
-AppId={{A4D7B3E1-6C22-4F91-9B9B-REVCRD000001}
+AppId={{A4D7B3E1-6C22-4F91-9B9B-4E5643524431}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
