@@ -56,6 +56,21 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer/windows/Revcord.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+          $setup = Join-Path $PWD "dist-installer/Revcord-Setup.exe"
+          if (-not (Test-Path $setup)) { throw "Revcord-Setup.exe was not created." }
+          $file = Get-Item $setup
+          if ($file.Length -lt 1000000) { throw "Installer is unexpectedly small: $($file.Length) bytes." }
+          $stream = [System.IO.File]::OpenRead($setup)
+          try {
+            $header = New-Object byte[] 2
+            [void]$stream.Read($header, 0, 2)
+          } finally {
+            $stream.Dispose()
+          }
+          if ($header[0] -ne 0x4D -or $header[1] -ne 0x5A) { throw "Installer does not have a valid Windows EXE header." }
+          Write-Host "Validated installer: $($file.Length) bytes"
+          Get-FileHash $setup -Algorithm SHA256 | Format-List
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
