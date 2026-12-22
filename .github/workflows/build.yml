@@ -49,6 +49,14 @@ jobs:
               run: |
                   rm -rf dist/*-unpacked dist/vendor Vencord.user.css vencordDesktopRenderer.css vencordDesktopRenderer.css.map
 
+            - name: Upload Revcord build artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: revcord-devbuild-${{ github.sha }}
+                  path: dist/**
+                  if-no-files-found: error
+                  retention-days: 14
+
             - name: Get some values needed for the release
               id: release_values
               run: |
