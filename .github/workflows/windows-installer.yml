@@ -1,0 +1,65 @@
+name: Revcord Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "browser/**"
+      - "scripts/build/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "installer/windows/**"
+      - ".github/workflows/windows-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build Revcord desktop
+        run: pnpm build --standalone
+
+      - name: Download installer engine
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/Installer" | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/Vencord/Installer/releases/latest/download/VencordInstallerCli.exe" -OutFile "dist/Installer/VencordInstallerCli.exe"
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Revcord Setup.exe
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer/windows/Revcord.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Revcord-Windows-Setup
+          path: dist-installer/Revcord-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
